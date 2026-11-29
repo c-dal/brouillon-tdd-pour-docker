@@ -1,25 +1,11 @@
-const express = require("express");
-const cors = require("cors");
-const mongoose = require("mongoose");
+
 require("dotenv").config();
 
-// Création de l'application Express
-const app = express();
+const mongoose = require("mongoose");
+const app = require("./app");
+
 const PORT = process.env.PORT || 3000;
 
-// Middlewares
-app.use(cors({
-  origin: process.env.CORS_ORIGIN || "http://localhost:5173"
-}));
-
-app.use(express.json());
-
-// Route de test
-app.get("/api", (req, res) => {
-  res.json({ message: "Bienvenue sur mon API Booking !" });
-});
-
-// Démarrage du serveur
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
