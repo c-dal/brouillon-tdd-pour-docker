@@ -5,9 +5,9 @@ const sendError = require("../utils/sendError");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-
 async function register(req, res) {
   try {
+    console.log("INSCRIPTION REÇUE PAR CE BACKEND");
     const { email: rawEmail, password, username: rawUsername } = req.body;
 
     // Vérification des champs obligatoires
@@ -20,7 +20,7 @@ async function register(req, res) {
         res,
         400,
         "INVALID_INPUT",
-        "Email, username and password are required"
+        "Email, username and password are required",
       );
     }
 
@@ -28,21 +28,11 @@ async function register(req, res) {
     const username = rawUsername.trim();
 
     if (!email || !username || !password) {
-      return sendError(
-        res,
-        400,
-        "INVALID_INPUT",
-        "All fields are required"
-      );
+      return sendError(res, 400, "INVALID_INPUT", "All fields are required");
     }
 
     if (!EMAIL_REGEX.test(email)) {
-      return sendError(
-        res,
-        400,
-        "INVALID_INPUT",
-        "Email is not valid"
-      );
+      return sendError(res, 400, "INVALID_INPUT", "Email is not valid");
     }
 
     if (password.length < 8) {
@@ -50,18 +40,25 @@ async function register(req, res) {
         res,
         400,
         "INVALID_INPUT",
-        "Password must be at least 8 characters"
+        "Password must be at least 8 characters",
       );
     }
 
+    console.log("Base :", User.db.name);
+    console.log("Collection :", User.collection.name);
+    console.log("Email recherché :", email);
+
     const existingEmail = await User.findOne({ email });
+
+    console.log("Résultat recherche email :", existingEmail);
+    console.log("======================================");
 
     if (existingEmail) {
       return sendError(
         res,
         409,
         "EMAIL_ALREADY_USED",
-        "This email is already in use"
+        "This email is already in use",
       );
     }
 
@@ -72,7 +69,7 @@ async function register(req, res) {
         res,
         409,
         "USERNAME_ALREADY_USED",
-        "This username is already in use"
+        "This username is already in use",
       );
     }
 
@@ -95,7 +92,6 @@ async function register(req, res) {
       },
       token,
     });
-
   } catch (error) {
     if (error.code === 11000) {
       const field = Object.keys(error.keyPattern || {})[0];
@@ -105,7 +101,7 @@ async function register(req, res) {
           res,
           409,
           "EMAIL_ALREADY_USED",
-          "This email is already in use"
+          "This email is already in use",
         );
       }
 
@@ -114,19 +110,14 @@ async function register(req, res) {
           res,
           409,
           "USERNAME_ALREADY_USED",
-          "This username is already in use"
+          "This username is already in use",
         );
       }
     }
 
     console.error("Registration error:", error);
 
-    return sendError(
-      res,
-      500,
-      "INTERNAL_ERROR",
-      "Registration failed"
-    );
+    return sendError(res, 500, "INTERNAL_ERROR", "Registration failed");
   }
 }
 
