@@ -32,7 +32,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
-      MONGODB_URI: mongodb://mongo:27017/monprojet
+      MONGODB_URI: mongodb://mongo:27017/booking
       CORS_ORIGIN: http://localhost:5173
     depends_on:
       mongo:
@@ -48,7 +48,7 @@ services:
     environment:
       NODE_ENV: test
       PORT: 3000
-      MONGODB_URI: mongodb://mongo:27017/monprojet_test
+      MONGODB_URI: mongodb://mongo:27017/booking
       JWT_SECRET_KEY: test-only-secret
       CORS_ORIGIN: http://localhost:5173
     depends_on:
@@ -69,7 +69,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      MONGODB_URI: mongodb://mongo:27017/monprojet
+      MONGODB_URI: mongodb://mongo:27017/booking
       CORS_ORIGIN: http://localhost:5174
     depends_on:
       mongo:

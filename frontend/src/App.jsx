@@ -1,3 +1,4 @@
+
 import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
@@ -10,8 +11,22 @@ function estConnecte() {
 
 function RouteConnexion() {
   return estConnecte()
-    ? <Navigate to="/login" replace />
+    ? <Navigate to="/home" replace />
     : <Auth />;
+}
+
+function RouteProtegee({ children }) {
+  return estConnecte()
+    ? children
+    : <Navigate to="/login" replace />;
+}
+
+function Home() {
+  return (
+    <div className="home-page">
+      <h1>Bienvenue sur Booking !</h1>
+    </div>
+  );
 }
 
 function App() {
@@ -28,22 +43,21 @@ function App() {
 
           <Route
             path="/"
+            element={<Navigate to="/login" replace />}
+          />
+
+          <Route
+            path="/home"
             element={
-              <Navigate
-                to="/login"
-                replace
-              />
+              <RouteProtegee>
+                <Home />
+              </RouteProtegee>
             }
           />
 
           <Route
             path="*"
-            element={
-              <Navigate
-                to="/login"
-                replace
-              />
-            }
+            element={<Navigate to="/login" replace />}
           />
         </Routes>
 

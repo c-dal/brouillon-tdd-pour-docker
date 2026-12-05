@@ -98,7 +98,7 @@ function Navbar() {
             <input
               className="search-input"
               type="search"
-              placeholder="Rechercher un livre"
+              placeholder="Rechercher une chambre"
               aria-label="Rechercher"
               value={recherche}
               onFocus={() => setRechercheOuverte(true)}
