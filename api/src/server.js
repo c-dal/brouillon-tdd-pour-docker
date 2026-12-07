@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const mongoose = require("mongoose");
@@ -16,6 +15,17 @@ async function startServer() {
       { name: "Salle A", capacity: 8, services: ["Projecteur"] },
       { name: "Salle B", capacity: 4, services: ["Whiteboard"] },
     ];
+
+    const groupedRooms = await Room.aggregate([
+      { $group: { _id: "$name", ids: { $push: "$_id" } } },
+      { $match: { $expr: { $gt: [{ $size: "$ids" }, 1] } } },
+    ]);
+
+    for (const duplicate of groupedRooms) {
+      await Room.deleteMany({ _id: { $in: duplicate.ids.slice(1) } });
+    }
+
+    await Room.init();
 
     await Promise.all(
       rooms.map((room) =>
