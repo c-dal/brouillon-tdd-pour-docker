@@ -120,14 +120,50 @@ describe("Test email valide inscription", () => {
     expect(response.body.message).toBe("Account created successfully");
     expect(response.body.token).toEqual(expect.any(String));
   });
-  test("Vérifier qu'un utilisateur ne peut pas créer un compte avec un email déjà existant",async ()=>{
+  test("Vérifier qu'un utilisateur ne peut pas créer un compte avec un email déjà existant", async () => {
     const user = {
-        email: "email.test@efrei.net",
-        username: "Email2TestUser",
-        password: "EfreiPwdTest2026$"
+      email: "email.test@efrei.net",
+      username: "Email2TestUser",
+      password: "EfreiPwdTest2026$",
     };
     const response = await request(app).post("/api/auth/register").send(user);
     expect(response.status).toBe(409);
     expect(response.body.message).toBe("This email is already in use");
+  });
+});
+
+describe("Test de sécurité sur l'authentification", () => {
+  test("Vérifier que l'utilisateur est authentifié pour accéder aux pages sécurisées", async () => {
+    const response = await request(app).get("/api/auth/me");
+    console.log("Réponse du serveur :", response.body);
+    expect(response.status).toBe(401);
+    expect(response.body.code).toBe("UNAUTHORIZED");
+  });
+  test("Vérifier que l'utilisateur connecté n'a pas accès a la session d'un autre utilisateur", async () => {
+    const user1 = {
+      username: "userSecurity1",
+      email: "security1@efrei.net",
+      password: "EfreiPwdTest2026$",
+    };
+    const user2 = {
+      username: "userSecurity2",
+      email: "security2@efrei.net",
+      password: "EfreiPwdTest2026$",
+    };
+    const register1 = await request(app).post("/api/auth/register").send(user1);
+    const register2 = await request(app).post("/api/auth/register").send(user2);
+    expect(register1.status).toBe(201);
+    expect(register2.status).toBe(201);
+    const login1 = await request(app)
+      .post("/api/auth/login")
+      .send({ email: user1.email, password: user2.password });
+    expect(login1.status).toBe(200);
+    const token1 = login1.body.token;
+    const profile1 = await request(app)
+      .get("/api/auth/me")
+      .set("Authorization", `Bearer ${token1}`);
+    expect(profile1.status).toBe(200);
+    expect(profile1.body.user.email).toBe(user1.email);
+    expect(profile1.body.user.email).not.toBe(user2.email);
   });
 });
