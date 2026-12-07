@@ -3,7 +3,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "jest --runInBand",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "seed:rooms": "node src/seedRooms.js"
   },
   "devDependencies": {
     "jest": "^30.5.2",
