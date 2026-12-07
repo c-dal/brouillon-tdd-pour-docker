@@ -1,3 +1,4 @@
+
 .app {
   width: 100%;
   min-height: 100vh;
@@ -303,24 +304,6 @@
   color: #444444;
   border-top: 1px solid #e5e7eb;
   text-align: center;
-}
-
-.rooms-nav-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: 1rem;
-  padding: 0.55rem 0.85rem;
-  border: 1px solid #2563eb;
-  border-radius: 8px;
-  color: #2563eb;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.rooms-nav-button:hover {
-  background: #eff6ff;
-  color: #1d4ed8;
 }
 
 @media (max-width: 768px) {

@@ -93,13 +93,6 @@ function Navbar() {
       </Link>
 
       {estConnecte && (
-        <Link className="rooms-nav-button" to="/rooms">
-          <i className="bi bi-door-open" aria-hidden="true"></i>
-          Chambres
-        </Link>
-      )}
-
-      {estConnecte && (
         <div className="search-container" ref={searchContainerRef}>
           <form className="search-bar" role="search" onSubmit={lancerRecherche}>
             <input
