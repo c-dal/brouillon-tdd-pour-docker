@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Header from "./components/Header";
 import Auth from "./pages/Auth";
+import Rooms from "./pages/Rooms";
 
 function estConnecte() {
   return Boolean(localStorage.getItem("token"));
@@ -15,18 +16,8 @@ function RouteConnexion() {
     : <Auth />;
 }
 
-function RouteProtegee({ children }) {
-  return estConnecte()
-    ? children
-    : <Navigate to="/login" replace />;
-}
-
-function Home() {
-  return (
-    <div className="home-page">
-      <h1>Bienvenue sur Booking !</h1>
-    </div>
-  );
+function RouteProtegee({ element }) {
+  return estConnecte() ? element : <Navigate to="/login" replace />;
 }
 
 function App() {
@@ -58,6 +49,13 @@ function App() {
           <Route
             path="*"
             element={<Navigate to="/login" replace />}
+          />
+
+          <Route
+            path="/rooms"
+            element={
+              <RouteProtegee element={<Rooms />} />
+            }
           />
         </Routes>
 
