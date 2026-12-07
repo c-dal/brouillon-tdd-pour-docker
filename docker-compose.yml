@@ -48,7 +48,7 @@ services:
     environment:
       NODE_ENV: test
       PORT: 3000
-      MONGODB_URI: mongodb://mongo:27017/booking
+      MONGODB_TEST_URI: mongodb://mongo:27017/booking_test
       JWT_SECRET_KEY: test-only-secret
       CORS_ORIGIN: http://localhost:5173
     depends_on:
