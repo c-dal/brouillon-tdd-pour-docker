@@ -9,7 +9,6 @@ const PORT = process.env.PORT || 3000;
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
-    console.log("Connexion à MongoDB réussie !");
 
     const rooms = [
       { name: "Salle A", capacity: 8, services: ["Projecteur"] },

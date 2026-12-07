@@ -1,0 +1,12 @@
+
+const request = require("supertest");
+const app = require("../app");
+
+describe("API Booking", () => {
+  test("GET /api/health doit retourner status ok", async () => {
+    const response = await request(app).get("/api/health");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+  });
+});
