@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { getRooms } from "../services/bookingService";
+import { checkAvailability, createBook, getRooms } from "../services/bookingService";
 import "./Reservation.css";
 
 function toInputDate(date) {
@@ -16,6 +16,9 @@ export default function Reservation() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [loadingRoom, setLoadingRoom] = useState(!location.state?.room);
+  const [loadingAction, setLoadingAction] = useState(false);
+  const [available, setAvailable] = useState(false);
+  const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -52,9 +55,11 @@ export default function Reservation() {
     };
   }, [location.state, roomId]);
 
-  function checkAvailability(event) {
+  async function checkSelectedAvailability(event) {
     event.preventDefault();
     setError("");
+    setSuccess("");
+    setAvailable(false);
 
     if (!startDate || !endDate) {
       setError("Sélectionnez une date de début et une date de fin.");
@@ -66,7 +71,44 @@ export default function Reservation() {
       return;
     }
 
-    setError("La vérification de disponibilité sera ajoutée avec l’API.");
+    setLoadingAction(true);
+
+    try {
+      const data = await checkAvailability(
+        roomId,
+        new Date(startDate).toISOString(),
+        new Date(endDate).toISOString(),
+      );
+
+      setAvailable(Boolean(data.available));
+      setSuccess("La chambre est disponible pour ce créneau.");
+    } catch (err) {
+      setAvailable(false);
+      setError(err.message || "La chambre n’est pas disponible.");
+    } finally {
+      setLoadingAction(false);
+    }
+  }
+
+  async function confirmBooking() {
+    setError("");
+    setSuccess("");
+    setLoadingAction(true);
+
+    try {
+      await createBook(
+        roomId,
+        new Date(startDate).toISOString(),
+        new Date(endDate).toISOString(),
+      );
+
+      setAvailable(false);
+      setSuccess("La chambre a été réservée avec succès.");
+    } catch (err) {
+      setError(err.message || "Impossible de réserver la chambre.");
+    } finally {
+      setLoadingAction(false);
+    }
   }
 
   if (loadingRoom) {
@@ -96,7 +138,7 @@ export default function Reservation() {
           )}
         </div>
 
-        <form className="reservation-form" onSubmit={checkAvailability}>
+        <form className="reservation-form" onSubmit={checkSelectedAvailability}>
           <label>
             Début de la réservation
             <input
@@ -105,6 +147,8 @@ export default function Reservation() {
               value={startDate}
               onChange={(event) => {
                 setStartDate(event.target.value);
+                setAvailable(false);
+                setSuccess("");
                 setError("");
               }}
               required
@@ -119,6 +163,8 @@ export default function Reservation() {
               value={endDate}
               onChange={(event) => {
                 setEndDate(event.target.value);
+                setAvailable(false);
+                setSuccess("");
                 setError("");
               }}
               required
@@ -126,9 +172,14 @@ export default function Reservation() {
           </label>
 
           {error && <p className="reservation-error" role="alert">{error}</p>}
+          {success && <p className="reservation-success" role="alert">{success}</p>}
 
-          <button type="submit">Vérifier la disponibilité</button>
-          <button type="button" disabled>Réserver la chambre</button>
+          <button type="submit" disabled={loadingAction}>
+            {loadingAction ? "Vérification..." : "Vérifier la disponibilité"}
+          </button>
+          <button type="button" onClick={confirmBooking} disabled={!available || loadingAction}>
+            {loadingAction ? "Réservation..." : "Réserver la chambre"}
+          </button>
         </form>
       </section>
     </main>
