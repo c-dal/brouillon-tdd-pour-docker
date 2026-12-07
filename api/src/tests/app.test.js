@@ -1,6 +1,6 @@
 
 const request = require("supertest");
-const app = require("../src/app");
+const app = require("../app");
 
 describe("API Booking", () => {
   test("GET /api/health doit retourner status ok", async () => {

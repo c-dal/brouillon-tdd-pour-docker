@@ -7,7 +7,6 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function register(req, res) {
   try {
-    console.log("INSCRIPTION REÇUE PAR CE BACKEND");
     const { email: rawEmail, password, username: rawUsername } = req.body;
 
     // Vérification des champs obligatoires
@@ -35,12 +34,39 @@ async function register(req, res) {
       return sendError(res, 400, "INVALID_INPUT", "Email is not valid");
     }
 
-    if (password.length < 8) {
+    if (password.length < 12) {
       return sendError(
         res,
         400,
         "INVALID_INPUT",
-        "Password must be at least 8 characters",
+        "Password must be at least 12 characters",
+      );
+    }
+
+    if (!/\d/.test(password)) {
+      return sendError(
+        res,
+        400,
+        "INVALID_INPUT",
+        "Password must contain at least one number",
+      );
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      return sendError(
+        res,
+        400,
+        "INVALID_INPUT",
+        "Password must contain at least one uppercase letter",
+      );
+    }
+
+    if(!/[^a-zA-Z0-9]/.test(password)){
+      return sendError(
+        res,
+        400,
+        "INVALID_INPUT",
+        "Password must contain at least one special character",
       );
     }
 
