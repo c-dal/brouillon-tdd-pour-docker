@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/Header";
 import Auth from "./pages/Auth";
 import Rooms from "./pages/Rooms";
+import Reservation from "./pages/Reservation";
 
 function estConnecte() {
   return Boolean(localStorage.getItem("token"));
@@ -56,6 +57,11 @@ function App() {
             element={
               <RouteProtegee element={<Rooms />} />
             }
+          />
+
+          <Route
+            path="/rooms/:roomId"
+            element={<RouteProtegee element={<Reservation />} />}
           />
         </Routes>
 
