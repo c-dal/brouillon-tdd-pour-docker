@@ -210,4 +210,33 @@ async function login(req, res) {
   }
 }
 
-module.exports = { register, login };
+async function getMe(req,res){
+  try{
+    const user = await User.findById(req.user.id).select("-passwordHash");
+    if(!user){
+      return sendError(
+        res,
+        404,
+        "USER_NOT_FOUND",
+        "User not found"
+      );
+    }
+    return res.status(200).json({
+      user:{
+        id: user._id.toString(),
+        username: user.username,
+        email: user.email,
+      },
+    });
+  } catch (error){
+    console.error("Get profile error:", error);
+    return sendError(
+      res,
+      500,
+      "INTERNAL_ERROR",
+      "Unable to retrieve user profile"
+    );
+  }
+}
+
+module.exports = { register, login, getMe };
