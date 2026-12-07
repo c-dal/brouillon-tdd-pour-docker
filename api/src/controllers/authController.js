@@ -30,8 +30,33 @@ async function register(req, res) {
       return sendError(res, 400, "INVALID_INPUT", "All fields are required");
     }
 
-    if (!EMAIL_REGEX.test(email)) {
-      return sendError(res, 400, "INVALID_INPUT", "Email is not valid");
+    if(!email.includes("@")){
+      return sendError(
+        res,
+        400,
+        "INVALID_INPUT",
+        "Email must contain an @",
+      );
+    }
+
+    if(email.split("@").length !==2){
+      return sendError(
+        res,
+        400,
+        "INVALID_INPUT",
+        "Email must contain exactly one @",
+      );
+    }
+
+    const domain = email.split("@")[1];
+
+    if(!domain.includes(".")){
+      return sendError(
+        res,
+        400,
+        "INVALID_INPUT",
+        "Email must contain an dot after @",
+      )
     }
 
     if (password.length < 12) {
