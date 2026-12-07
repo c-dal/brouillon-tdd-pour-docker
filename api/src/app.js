@@ -3,6 +3,7 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const { authRouter } = require("./routes/auth");
+const { roomsRouter } = require("./routes/rooms");
 
 const app = express();
 
@@ -24,5 +25,6 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/rooms", roomsRouter);
 
 module.exports = app;
