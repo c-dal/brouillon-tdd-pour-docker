@@ -4,7 +4,6 @@ dotenv.config();
 
 const { authRouter } = require("./routes/auth");
 const { roomsRouter } = require("./routes/rooms");
-const { bookRouter } = require("./routes/book");
 
 const app = express();
 
@@ -27,6 +26,5 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/rooms", roomsRouter);
-app.use("/api/book", bookRouter);
 
 module.exports = app;
