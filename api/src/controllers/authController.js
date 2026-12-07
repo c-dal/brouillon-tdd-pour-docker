@@ -44,14 +44,7 @@ async function register(req, res) {
       );
     }
 
-    console.log("Base :", User.db.name);
-    console.log("Collection :", User.collection.name);
-    console.log("Email recherché :", email);
-
     const existingEmail = await User.findOne({ email });
-
-    console.log("Résultat recherche email :", existingEmail);
-    console.log("======================================");
 
     if (existingEmail) {
       return sendError(

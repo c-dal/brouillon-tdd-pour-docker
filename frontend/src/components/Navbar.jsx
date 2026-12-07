@@ -126,47 +126,6 @@ function Navbar() {
                 )}
 
                 {erreur && <p className="search-message">{erreur}</p>}
-
-                {!chargement &&
-                  resultats.map((livre) => (
-                    <div
-                      className="search-result-item"
-                      key={livre.openLibraryId}
-                    >
-                      <div className="search-result-cover-container">
-                        {livre.thumbnail ? (
-                          <img
-                            className="search-result-cover"
-                            src={livre.thumbnail}
-                            alt={`Couverture de ${livre.title}`}
-                          />
-                        ) : (
-                          <div
-                            className="search-result-cover-placeholder"
-                            aria-label="Aucune couverture disponible"
-                          >
-                            <i className="bi bi-book" aria-hidden="true"></i>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="search-result-info">
-                        <Link
-                          to={`/book/${encodeURIComponent(livre.openLibraryId)}`}
-                          className="search-result-title"
-                          onClick={() => setRechercheOuverte(false)}
-                        >
-                          {livre.title}
-                        </Link>
-
-                        <p>
-                          {livre.authors?.length
-                            ? livre.authors.join(", ")
-                            : "Auteur inconnu"}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
               </div>
             )}
         </div>
@@ -187,15 +146,7 @@ function Navbar() {
 
           {menuOuvert && (
             <div className="profile-dropdown">
-              <Link
-                to="/library"
-                className="profile-dropdown-item"
-                onClick={() => setMenuOuvert(false)}
-              >
-                <i className="bi bi-book" aria-hidden="true"></i>
-                Bibliothèque
-              </Link>
-
+              
               <button
                 type="button"
                 className="profile-dropdown-item"
