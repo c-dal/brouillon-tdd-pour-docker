@@ -71,7 +71,7 @@ async function checkAvailability(req, res) {
   }
 }
 
-async function createBook(req, res) {
+async function createBooking(req, res) {
   const range = parseRange(req.body.roomId, req.body.startDate, req.body.endDate);
 
   if (!range) {
@@ -105,4 +105,31 @@ async function createBook(req, res) {
   }
 }
 
-module.exports = { checkAvailability, createBook };
+async function cancelBooking(req, res) {
+  try {
+    const booking = await BookingEntry.findOneAndDelete({
+      _id: req.params.bookingId,
+      userId: req.user.userId,
+    });
+
+    if (!booking) {
+      return sendError(
+        res,
+        404,
+        "NOT_FOUND",
+        "Booking not found in your history.",
+      );
+    }
+
+    return res.status(200).json(booking);
+  } catch (error) {
+    return sendError(
+      res,
+      500,
+      "DELETE_FAILED",
+      "Impossible to cancel the reservation.",
+    );
+  }
+}
+
+module.exports = { cancelBooking, checkAvailability, createBooking };

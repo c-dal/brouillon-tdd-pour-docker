@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { checkAvailability, createBook, getRooms } from "../services/bookingService";
+import { checkAvailability, createBooking, getRooms } from "../services/bookingService";
 import "./Reservation.css";
 
 function toInputDate(date) {
@@ -96,7 +96,7 @@ export default function Reservation() {
     setLoadingAction(true);
 
     try {
-      await createBook(
+      await createBooking(
         roomId,
         new Date(startDate).toISOString(),
         new Date(endDate).toISOString(),
