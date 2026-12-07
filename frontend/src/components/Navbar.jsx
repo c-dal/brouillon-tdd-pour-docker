@@ -45,47 +45,6 @@ function Navbar() {
     };
   }, []);
 
-  const lancerRecherche = async (event) => {
-    event.preventDefault();
-
-    const query = recherche.trim();
-
-    if (!query) {
-      setResultats([]);
-      setErreur("");
-      setRechercheOuverte(false);
-      return;
-    }
-
-    setChargement(true);
-    setErreur("");
-    setRechercheOuverte(true);
-
-    try {
-      const response = await authenticatedFetch(
-        `${API_URL}/search?q=${encodeURIComponent(query)}`,
-      );
-
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem("token");
-          throw new Error("Session expirée. Veuillez vous reconnecter.");
-        }
-
-        throw new Error("La recherche a échoué.");
-      }
-
-      const data = await response.json();
-      setResultats(Array.isArray(data.books) ? data.books : []);
-    } catch (error) {
-      console.error("Erreur de recherche :", error);
-      setResultats([]);
-      setErreur(error.message || "Impossible de charger les résultats.");
-    } finally {
-      setChargement(false);
-    }
-  };
-
   return (
     <nav className="navbar navbar-light">
       <Link className="navbar-brand" to={estConnecte ? "/home" : "/login"}>
@@ -97,45 +56,6 @@ function Navbar() {
           <i className="bi bi-door-open" aria-hidden="true"></i>
           Chambres
         </Link>
-      )}
-
-      {estConnecte && (
-        <div className="search-container" ref={searchContainerRef}>
-          <form className="search-bar" role="search" onSubmit={lancerRecherche}>
-            <input
-              className="search-input"
-              type="search"
-              placeholder="Rechercher une chambre"
-              aria-label="Rechercher"
-              value={recherche}
-              onFocus={() => setRechercheOuverte(true)}
-              onChange={(event) => {
-                setRecherche(event.target.value);
-                setRechercheOuverte(true);
-              }}
-            />
-
-            <button
-              className="search-button"
-              type="submit"
-              aria-label="Lancer la recherche"
-              disabled={chargement}
-            >
-              <i className="bi bi-search" aria-hidden="true"></i>
-            </button>
-          </form>
-
-          {rechercheOuverte &&
-            (chargement || erreur || resultats.length > 0) && (
-              <div className="search-results">
-                {chargement && (
-                  <p className="search-message">Recherche en cours...</p>
-                )}
-
-                {erreur && <p className="search-message">{erreur}</p>}
-              </div>
-            )}
-        </div>
       )}
 
       {estConnecte && (

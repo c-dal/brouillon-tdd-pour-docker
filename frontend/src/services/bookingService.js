@@ -19,12 +19,12 @@ export async function getRooms() {
 
 export async function checkAvailability(roomId, startDate, endDate) {
   const params = new URLSearchParams({ roomId, startDate, endDate });
-  const response = await authenticatedFetch(`${API_URL}/book/availability?${params}`);
+  const response = await authenticatedFetch(`${API_URL}/booking/availability?${params}`);
   return parseResponse(response, "Impossible de vérifier la disponibilité");
 }
 
-export async function createBook(roomId, startDate, endDate) {
-  const response = await authenticatedFetch(`${API_URL}/book`, {
+export async function createBooking(roomId, startDate, endDate) {
+  const response = await authenticatedFetch(`${API_URL}/booking`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ roomId, startDate, endDate }),
