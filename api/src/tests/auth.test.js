@@ -2,17 +2,21 @@ const os = require("os");
 const request = require("supertest");
 const app = require("../app");
 const mongoose = require("mongoose");
+const User = require("../models/User");
 
-describe("Inscription utilisateur", () => {
-  beforeAll(async () => {
-    await mongoose.connect(process.env.MONGODB_TEST_URI, {
-      serverSelectionTimeoutMS: 5000,
-      runtimeAdapters: { os: os },
-    });
-  }, 10000);
-  afterAll(async () => {
-    await mongoose.disconnect();
-  }, 15000);
+beforeAll(async () => {
+  await mongoose.connect(process.env.MONGODB_TEST_URI, {
+    serverSelectionTimeoutMS: 5000,
+    runtimeAdapters: { os: os },
+  });
+  await User.deleteMany({});
+}, 10000);
+
+afterAll(async () => {
+  await mongoose.disconnect();
+}, 15000);
+
+describe("Test mot de passe valide inscription", () => {
   test("Refus d'un mot de passe < 12 caractères", async () => {
     const user = {
       email: "test@efrei.net",
@@ -63,7 +67,7 @@ describe("Inscription utilisateur", () => {
   });
   test("Acceptation d'un mot de passe respectant toutes les règles sur le format du mot de passe", async () => {
     const user = {
-      email: "test@efrei.net",
+      email: "password-test@efrei.net",
       username: "testUser",
       password: "EfreiPwdTest2026$",
     };
@@ -71,5 +75,59 @@ describe("Inscription utilisateur", () => {
     expect(response.status).toBe(201);
     expect(response.body.message).toBe("Account created successfully");
     expect(response.body.token).toEqual(expect.any(String));
+  });
+});
+
+describe("Test email valide inscription", () => {
+  test("Vérifier que l'email contient un @", async () => {
+    const user = {
+      email: "testefreinet",
+      username: "testUser",
+      password: "EfreiPwdTest2026$",
+    };
+    const response = await request(app).post("/api/auth/register").send(user);
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Email must contain an @");
+  });
+  test("Vérifier que l'email ne contienne qu'un seul @", async () => {
+    const user = {
+      email: "test@@efreinet",
+      username: "testUser",
+      password: "EfreiPwdTest2026$",
+    };
+    const response = await request(app).post("/api/auth/register").send(user);
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Email must contain exactly one @");
+  });
+  test("Vérifier que l'email contient un point", async () => {
+    const user = {
+      email: "test@efreinet",
+      username: "testUser",
+      password: "EfreiPwdTest2026$",
+    };
+    const response = await request(app).post("/api/auth/register").send(user);
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Email must contain an dot after @");
+  });
+  test("Vérifier que l'email respecte les règles sur le format imposé", async () => {
+    const user = {
+      email: "email.test@efrei.net",
+      username: "EmailtestUser",
+      password: "EfreiPwdTest2026$",
+    };
+    const response = await request(app).post("/api/auth/register").send(user);
+    expect(response.status).toBe(201);
+    expect(response.body.message).toBe("Account created successfully");
+    expect(response.body.token).toEqual(expect.any(String));
+  });
+  test("Vérifier qu'un utilisateur ne peut pas créer un compte avec un email déjà existant",async ()=>{
+    const user = {
+        email: "email.test@efrei.net",
+        username: "Email2TestUser",
+        password: "EfreiPwdTest2026$"
+    };
+    const response = await request(app).post("/api/auth/register").send(user);
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe("This email is already in use");
   });
 });
