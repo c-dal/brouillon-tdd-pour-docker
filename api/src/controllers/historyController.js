@@ -1,9 +1,11 @@
 const sendError = require("../utils/sendError");
-const BookingEntry = require("../models/Booking");
+const Booking = require("../models/Booking");
 
 async function getHistory(req, res) {
     try {
-        const bookings = await BookingEntry.find({ userId: req.user.userId });
+        const bookings = await Booking.find({ user_id: req.user.id })
+            .populate("room_id", "name capacity services")
+            .sort({ start_date: -1 });
         return res.status(200).json(bookings);
     } catch (error) {
         return sendError(

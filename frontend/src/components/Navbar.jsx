@@ -47,16 +47,9 @@ function Navbar() {
 
   return (
     <nav className="navbar navbar-light">
-      <Link className="navbar-brand" to={estConnecte ? "/home" : "/login"}>
-        Booking
+      <Link className="navbar-brand" to={estConnecte ? "/rooms" : "/login"}>
+        EasyBooking
       </Link>
-
-      {estConnecte && (
-        <Link className="rooms-nav-button" to="/rooms">
-          <i className="bi bi-door-open" aria-hidden="true"></i>
-          Chambres
-        </Link>
-      )}
 
       {estConnecte && (
         <div className="profile-menu-container">
@@ -73,7 +66,14 @@ function Navbar() {
 
           {menuOuvert && (
             <div className="profile-dropdown">
-              
+              <Link
+                className="profile-dropdown-item"
+                to="/history"
+                onClick={() => setMenuOuvert(false)}
+              >
+                <i className="bi bi-clock-history" aria-hidden="true"></i>
+                Mes réservations
+              </Link>
               <button
                 type="button"
                 className="profile-dropdown-item"

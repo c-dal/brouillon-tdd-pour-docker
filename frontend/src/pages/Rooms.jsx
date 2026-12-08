@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { getRooms } from "../services/bookingService";
+import RoomCard from "../components/RoomCard";
 import "./Rooms.css";
 
 export default function Rooms() {
@@ -49,20 +49,7 @@ export default function Rooms() {
         {!loading && !error && rooms.length > 0 && (
           <div className="rooms-grid" aria-label="Liste des chambres">
             {rooms.map((room) => (
-              <article className="room-card" key={room._id}>
-                <Link
-                  className="room-card-link"
-                  to={`/rooms/${room._id}`}
-                  state={{ room }}
-                  aria-label={`Réserver ${room.name}`}
-                >
-                  <h2>{room.name}</h2>
-                  <p>Capacité : {room.capacity} personne{room.capacity > 1 ? "s" : ""}</p>
-                  {room.services?.length > 0 && (
-                    <p>Équipements : {room.services.join(" · ")}</p>
-                  )}
-                </Link>
-              </article>
+              <RoomCard key={room._id} room={room} />
             ))}
           </div>
         )}

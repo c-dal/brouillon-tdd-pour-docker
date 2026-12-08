@@ -106,29 +106,26 @@ async function createBooking(req, res) {
 }
 
 async function cancelBooking(req, res) {
+  if (!mongoose.Types.ObjectId.isValid(req.params.bookingId)) {
+    return sendError(res, 404, "NOT_FOUND", "Booking not found in your history.");
+  }
+
   try {
-    const booking = await BookingEntry.findOneAndDelete({
+    const booking = await Booking.findOneAndUpdate({
       _id: req.params.bookingId,
-      userId: req.user.userId,
-    });
+      user_id: req.user.id,
+      status: { $ne: "Annulée" },
+    }, { $set: { status: "Annulée" } }, { new: true })
+      .populate("room_id", "name capacity services");
 
     if (!booking) {
-      return sendError(
-        res,
-        404,
-        "NOT_FOUND",
-        "Booking not found in your history.",
-      );
+      return sendError(res, 404, "NOT_FOUND", "Booking not found in your history.");
     }
 
     return res.status(200).json(booking);
   } catch (error) {
-    return sendError(
-      res,
-      500,
-      "DELETE_FAILED",
-      "Impossible to cancel the reservation.",
-    );
+    console.error("Booking cancellation error:", error);
+    return sendError(res, 500, "CANCEL_FAILED", "Impossible to cancel the reservation.");
   }
 }
 
