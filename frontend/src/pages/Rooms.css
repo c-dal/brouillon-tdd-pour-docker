@@ -11,6 +11,30 @@
   padding: 1.25rem;
 }
 
+.rooms-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.rooms-filter {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.rooms-filter label {
+  font-weight: 600;
+}
+
+.rooms-filter select {
+  min-width: 200px;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
 .rooms-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
