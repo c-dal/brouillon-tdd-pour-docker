@@ -1,6 +1,9 @@
 const express = require("express");
 const dotenv = require("dotenv");
-dotenv.config();
+
+if (process.env.NODE_ENV !== "test") {
+  dotenv.config({ quiet: true });
+}
 
 const { authRouter } = require("./routes/auth");
 const { roomsRouter } = require("./routes/rooms");
