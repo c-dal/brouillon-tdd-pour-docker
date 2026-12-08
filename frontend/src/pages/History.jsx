@@ -8,6 +8,8 @@ export default function History() {
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState("");
   const [error, setError] = useState("");
+  const [capaciteChoisie, setCapaciteChoisie] = useState("toutes");
+  const [statutChoisi, setStatutChoisi] = useState("tous");
 
   useEffect(() => {
     let active = true;
@@ -53,6 +55,27 @@ export default function History() {
     }
   }
 
+  const capacites = [
+    ...new Set(
+      bookings
+        .map((booking) => booking.room_id?.capacity)
+        .filter((capacity) => capacity != null),
+    ),
+  ].sort((a, b) => a - b);
+  const statuts = [...new Set(bookings.map((booking) => booking.status))].sort(
+    (a, b) => a.localeCompare(b, "fr"),
+  );
+
+  const reservationsFiltrees = bookings.filter((booking) => {
+    const correspondCapacite =
+      capaciteChoisie === "toutes" ||
+      booking.room_id?.capacity === Number(capaciteChoisie);
+    const correspondStatut =
+      statutChoisi === "tous" || booking.status === statutChoisi;
+
+    return correspondCapacite && correspondStatut;
+  });
+
   return (
     <main className="history-page">
       <section className="history-panel">
@@ -66,16 +89,56 @@ export default function History() {
         )}
 
         {!loading && bookings.length > 0 && (
-          <div className="history-grid" aria-label="Historique des réservations">
-            {bookings.map((booking) => (
-              <BookingCard
-                key={booking._id}
-                booking={booking}
-                onCancel={handleCancel}
-                cancelling={cancellingId === booking._id}
-              />
-            ))}
-          </div>
+          <>
+            <div className="history-filters">
+              <div className="history-filter">
+                <label htmlFor="booking-capacity-filter">Capacité</label>
+                <select
+                  id="booking-capacity-filter"
+                  value={capaciteChoisie}
+                  onChange={(event) => setCapaciteChoisie(event.target.value)}
+                >
+                  <option value="toutes">Toutes les capacités</option>
+                  {capacites.map((capacity) => (
+                    <option key={capacity} value={capacity}>
+                      {capacity} personne{capacity > 1 ? "s" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="history-filter">
+                <label htmlFor="booking-status-filter">Statut de réservation</label>
+                <select
+                  id="booking-status-filter"
+                  value={statutChoisi}
+                  onChange={(event) => setStatutChoisi(event.target.value)}
+                >
+                  <option value="tous">Tous les statuts</option>
+                  {statuts.map((statut) => (
+                    <option key={statut} value={statut}>
+                      {statut}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {reservationsFiltrees.length === 0 ? (
+              <p>Aucune réservation ne correspond à ces filtres.</p>
+            ) : (
+              <div className="history-grid" aria-label="Historique des réservations">
+                {reservationsFiltrees.map((booking) => (
+                  <BookingCard
+                    key={booking._id}
+                    booking={booking}
+                    onCancel={handleCancel}
+                    cancelling={cancellingId === booking._id}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </section>
     </main>

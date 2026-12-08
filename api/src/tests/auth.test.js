@@ -3,6 +3,8 @@ const request = require("supertest");
 const app = require("../app");
 const mongoose = require("mongoose");
 const User = require("../models/User");
+const bcrypt = require("bcrypt");
+const Room = require("../models/Room");
 
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGODB_TEST_URI, {
@@ -135,7 +137,6 @@ describe("Test email valide inscription", () => {
 describe("Test de sécurité sur l'authentification", () => {
   test("Vérifier que l'utilisateur est authentifié pour accéder aux pages sécurisées", async () => {
     const response = await request(app).get("/api/auth/me");
-    console.log("Réponse du serveur :", response.body);
     expect(response.status).toBe(401);
     expect(response.body.code).toBe("UNAUTHORIZED");
   });
@@ -166,4 +167,116 @@ describe("Test de sécurité sur l'authentification", () => {
     expect(profile1.body.user.email).toBe(user1.email);
     expect(profile1.body.user.email).not.toBe(user2.email);
   });
+  test("Vérifier que le mot de pass utilisateur n'est pas stocké en clair dans la base de données", async () => {
+    await User.deleteMany({});
+    const user = {
+      email: "hashmdp@efrei.net",
+      username: "hashMdp",
+      password: "hashMdp2026?",
+    };
+    const register = await request(app).post("/api/auth/register").send(user);
+    expect(register.status).toBe(201);
+    const userFind = await User.findOne({ email: user.email });
+    expect(userFind).not.toBeNull();
+    expect(userFind.passwordHash).toBeDefined();
+    expect(userFind.passwordHash).not.toBe(user.password);
+    const userPwd = await bcrypt.compare(user.password, userFind.passwordHash);
+    expect(userPwd).toBe(true);
+  });
+});
+
+describe("Test de performance sur l'application et l'authentification", () => {
+  test("Vérifier que la connexion de plusieurs utilisateurs ne ralentisse pas l'application", async () => {
+    const users = Array.from({ length: 10 }, (_, i) => ({
+      email: `performance${i}@efrei.net`,
+      username: `performanceUser${i}`,
+      password: "EfreiPwdTest2025$",
+    }));
+    for (const user of users) {
+      const register = await request(app).post("/api/auth/register").send(user);
+      expect(register.status).toBe(201);
+    }
+    const debut = Date.now();
+    const connection = await Promise.all(
+      users.map((user) => request(app).post("/api/auth/login").send(user)),
+    );
+    const fin = Date.now();
+    const duree = fin - debut;
+    expect(connection).toHaveLength(10);
+    connection.forEach((response) => {
+      expect(response.status).toBe(200);
+      expect(response.body.token).toEqual(expect.any(String));
+    });
+    expect(duree).toBeLessThan(5000);
+  });
+  test("Vérifier que l'inscription de plusieurs utilisateurs ne ralentisse pas l'application", async () => {
+    const users = Array.from({ length: 10 }, (_, i) => ({
+      email: `${i}performance@efrei.net`,
+      username: `${i}performanceUser`,
+      password: "EfreiPwdTest2025$",
+    }));
+    const debut = Date.now();
+    const resultats = await Promise.all(
+      users.map(async (user) => {
+        const resultat = await request(app)
+          .post("/api/auth/register")
+          .send(user);
+        return resultat;
+      }),
+    );
+    const fin = Date.now();
+    const duree = fin - debut;
+    expect(resultats).toHaveLength(10);
+    resultats.forEach((response) => {
+      expect(response.status).toBe(201);
+      expect(response.body.token).toEqual(expect.any(String));
+    });
+    expect(duree).toBeLessThan(5000);
+  });
+  test("Vérifier que l'application conserve des perfomances satisfaisantes lors d'une utilisation prolongée", async () => {
+    const user = {
+      email: "perfuser@efrei.net",
+      username: "perfUser",
+      password: "perfUser2026!",
+    };
+    const register = await request(app).post("/api/auth/register").send(user);
+    expect(register.status).toBe(201);
+    const connection = await request(app).post("/api/auth/login").send({
+      email: user.email,
+      password: user.password,
+    });
+    expect(connection.status).toBe(200);
+    expect(connection.body.token).toEqual(expect.any(String));
+    const token = connection.body.token;
+    const room = await Room.create({
+      name: "Salle de test",
+      capacity: 10,
+      services: ["Wi-Fi", "Projecteur"],
+    });
+    const debut = Date.now();
+    while (Date.now() - debut < 10000) {
+      const profile = await request(app)
+        .get("/api/auth/me")
+        .set("Authorization", `Bearer ${token}`);
+      expect(profile.status).toBe(200);
+      const rooms = await request(app)
+        .get("/api/rooms")
+        .set("Authorization", `Bearer ${token}`);
+      expect(rooms.status).toBe(200);
+      const availability = await request(app)
+        .get("/api/booking/availability")
+        .query({
+          roomId: room._id.toString(),
+          startDate: "2027-01-10T10:00:00.000Z",
+          endDate: "2027-01-10T12:00:00.000Z",
+        })
+        .set("Authorization", `Bearer ${token}`);
+      expect(availability.status).toBe(200);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    const fin = Date.now();
+    const duree = fin - debut;
+    expect(duree).toBeGreaterThanOrEqual(10000);
+    await Room.deleteOne({ _id: room._id });
+  }, 15000);
 });
