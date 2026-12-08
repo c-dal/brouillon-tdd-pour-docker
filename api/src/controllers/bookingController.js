@@ -54,20 +54,20 @@ async function checkAvailability(req, res) {
   const range = parseRange(req.query.roomId, req.query.startDate, req.query.endDate);
 
   if (!range) {
-    return sendError(res, 400, "A valid room, start date and end date are required");
+    return sendError(res, 400, "INVALID_DATE","A valid room, start date and end date are required");
   }
 
   try {
     const result = await findRoomAndConflict(range.roomId, range.start, range.end);
 
     if (result.errorStatus) {
-      return sendError(res, result.errorStatus, result.errorMessage);
+      return sendError(res, result.errorStatus, "ERROR", result.errorMessage);
     }
 
     return res.json({ available: true });
   } catch (error) {
     console.error("Availability error:", error);
-    return sendError(res, 500, "Availability check failed");
+    return sendError(res, 500, "FAILED_AVAILABILITY","Availability check failed");
   }
 }
 
@@ -75,14 +75,14 @@ async function createBooking(req, res) {
   const range = parseRange(req.body.roomId, req.body.startDate, req.body.endDate);
 
   if (!range) {
-    return sendError(res, 400, "A valid room, start date and end date are required");
+    return sendError(res, 400, "INVALID_DATE","A valid room, start date and end date are required");
   }
 
   try {
     const result = await findRoomAndConflict(range.roomId, range.start, range.end);
 
     if (result.errorStatus) {
-      return sendError(res, result.errorStatus, result.errorMessage);
+      return sendError(res, result.errorStatus, "ERROR", result.errorMessage);
     }
 
     const booking = await Booking.create({
@@ -97,35 +97,38 @@ async function createBooking(req, res) {
     return res.status(201).json({ booking });
   } catch (error) {
     if (error?.code === 11000) {
-      return sendError(res, 409, "Room is unavailable for this time range");
+      return sendError(res, 409, "ROOM_UNAVAILABLE","Another user booked this room for the same time range. Please choose another time or room.");
     }
 
     console.error("Booking creation error:", error);
-    return sendError(res, 500, "Booking failed");
+    return sendError(res, 500, "BOOKING_FAILED","Booking failed");
   }
 }
 
 async function cancelBooking(req, res) {
-  if (!mongoose.Types.ObjectId.isValid(req.params.bookingId)) {
-    return sendError(res, 404, "NOT_FOUND", "Booking not found in your history.");
-  }
-
   try {
-    const booking = await Booking.findOneAndUpdate({
+    const booking = await BookingEntry.findOneAndDelete({
       _id: req.params.bookingId,
-      user_id: req.user.id,
-      status: { $ne: "Annulée" },
-    }, { $set: { status: "Annulée" } }, { new: true })
-      .populate("room_id", "name capacity services");
+      userId: req.user.userId,
+    });
 
     if (!booking) {
-      return sendError(res, 404, "NOT_FOUND", "Booking not found in your history.");
+      return sendError(
+        res,
+        404,
+        "NOT_FOUND",
+        "Booking not found in your history.",
+      );
     }
 
     return res.status(200).json(booking);
   } catch (error) {
-    console.error("Booking cancellation error:", error);
-    return sendError(res, 500, "CANCEL_FAILED", "Impossible to cancel the reservation.");
+    return sendError(
+      res,
+      500,
+      "DELETE_FAILED",
+      "Impossible to cancel the reservation.",
+    );
   }
 }
 
