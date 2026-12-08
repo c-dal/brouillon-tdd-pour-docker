@@ -85,6 +85,22 @@ async function createBooking(req, res) {
       return sendError(res, result.errorStatus, "ERROR", result.errorMessage);
     }
 
+    const userConflict = await Booking.findOne({
+      user_id: req.user.id,
+      status: { $ne: "Annulée" },
+      start_date: { $lt: range.end },
+      end_date: { $gt: range.start },
+    });
+
+    if (userConflict) {
+      return sendError(
+        res,
+        409,
+        "USER_BOOKING_CONFLICT",
+        "You already have a booking for this time range",
+      );
+    }
+
     const booking = await Booking.create({
       room_id: range.roomId,
       user_id: req.user.id,

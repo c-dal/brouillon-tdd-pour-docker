@@ -4,6 +4,7 @@ const { getHistory } = require("../controllers/historyController");
 const { cancelBooking } = require("../controllers/bookingController");
 
 const router = Router();
+router.use(requireAuth);
 
 /**
  * @swagger
@@ -54,7 +55,6 @@ router.get("/", getHistory);
  *       500:
  *         description: Erreur lors de l'annulation.
  */
-router.delete("/:bookingId", cancelBooking);
 
 router.delete("/:bookingId", cancelBooking);
 
