@@ -83,7 +83,7 @@ function Auth() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>Bienvenue sur Booking</h1>
+        <h1>Bienvenue sur EasyBooking</h1>
 
         <div className="auth-tabs">
           <button

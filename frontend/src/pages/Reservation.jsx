@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { checkAvailability, createBooking, getRooms } from "../services/bookingService";
+import RoomServices from "../components/RoomServices";
 import "./Reservation.css";
 
 function toInputDate(date) {
@@ -133,9 +134,7 @@ export default function Reservation() {
 
         <div className="reservation-room-details">
           <p><strong>Capacité :</strong> {room.capacity} personne{room.capacity > 1 ? "s" : ""}</p>
-          {room.services?.length > 0 && (
-            <p><strong>Équipements :</strong> {room.services.join(" · ")}</p>
-          )}
+          {room.services?.length > 0 && <RoomServices services={room.services} />}
         </div>
 
         <form className="reservation-form" onSubmit={checkSelectedAvailability}>

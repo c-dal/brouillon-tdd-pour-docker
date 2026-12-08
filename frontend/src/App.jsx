@@ -5,6 +5,7 @@ import Header from "./components/Header";
 import Auth from "./pages/Auth";
 import Rooms from "./pages/Rooms";
 import Reservation from "./pages/Reservation";
+import History from "./pages/History";
 
 function estConnecte() {
   return Boolean(localStorage.getItem("token"));
@@ -12,7 +13,7 @@ function estConnecte() {
 
 function RouteConnexion() {
   return estConnecte()
-    ? <Navigate to="/home" replace />
+    ? <Navigate to="/rooms" replace />
     : <Auth />;
 }
 
@@ -20,14 +21,6 @@ function RouteProtegee({ children }) {
   return estConnecte()
     ? children
     : <Navigate to="/login" replace />;
-}
-
-function Home() {
-  return (
-    <div className="home-page">
-      <h1>Bienvenue sur Booking !</h1>
-    </div>
-  );
 }
 
 function App() {
@@ -44,14 +37,16 @@ function App() {
 
           <Route
             path="/"
-            element={<Navigate to="/login" replace />}
+            element={
+              <Navigate to={estConnecte() ? "/rooms" : "/login"} replace />
+            }
           />
 
           <Route
             path="/home"
             element={
               <RouteProtegee>
-                <Home />
+                <Navigate to="/rooms" replace />
               </RouteProtegee>
             }
           />
@@ -67,13 +62,20 @@ function App() {
           />
 
           <Route
+            path="/history"
+            element={<RouteProtegee><History /></RouteProtegee>}
+          />
+
+          <Route
             path="/rooms/:roomId"
             element={<RouteProtegee><Reservation /></RouteProtegee>}
           />
 
           <Route
             path="*"
-            element={<Navigate to="/login" replace />}
+            element={
+              <Navigate to={estConnecte() ? "/rooms" : "/login"} replace />
+            }
           />
         </Routes>
 

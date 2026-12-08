@@ -2,7 +2,7 @@
 const request = require("supertest");
 const app = require("../app");
 
-describe("API Booking", () => {
+describe("API EasyBooking", () => {
   test("GET /api/health doit retourner status ok", async () => {
     const response = await request(app).get("/api/health");
 

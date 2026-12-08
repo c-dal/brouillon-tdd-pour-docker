@@ -19,6 +19,41 @@ const rooms = [
     capacity: 12,
     services: ["Projecteur", "Microphone"],
   },
+  {
+    name: "Salle D",
+    capacity: 2,
+    services: ["Écran", "Visioconférence"],
+  },
+  {
+    name: "Salle E",
+    capacity: 6,
+    services: ["Tableau blanc", "Projecteur", "Prises électriques"],
+  },
+  {
+    name: "Salle F",
+    capacity: 10,
+    services: ["Visioconférence", "Microphone", "Haut-parleurs"],
+  },
+  {
+    name: "Salle G",
+    capacity: 16,
+    services: ["Projecteur", "Tableau blanc", "Climatisation"],
+  },
+  {
+    name: "Salle H",
+    capacity: 20,
+    services: ["Écran", "Visioconférence", "Haut-parleurs"],
+  },
+  {
+    name: "Salle I",
+    capacity: 30,
+    services: ["Projecteur", "Microphone", "Prises électriques"],
+  },
+  {
+    name: "Salle J",
+    capacity: 40,
+    services: ["Visioconférence", "Tableau blanc", "Climatisation"],
+  },
 ];
 
 async function seedRooms() {
