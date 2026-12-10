@@ -40,4 +40,15 @@ bookingSchema.pre("validate", function () {
   }
 });
 
+// Final database guard against concurrent duplicate bookings.
+// The controller's overlap query handles normal overlap validation; this
+// unique index adds an exact-slot guarantee for simultaneous requests.
+bookingSchema.index(
+  { room_id: 1, start_date: 1, end_date: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: "Confirmée" },
+  }
+);
+
 module.exports = mongoose.model("Booking", bookingSchema);

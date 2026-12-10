@@ -17,6 +17,8 @@ beforeAll(async () => {
     runtimeAdapters: { os: os },
   });
 
+  await Booking.syncIndexes();
+
   await Booking.deleteMany({});
   await User.deleteMany({ email: /@booking-test\.efrei\.net$/ });
   await Room.deleteMany({ name: /^Salle TEST-BK/ });
