@@ -137,7 +137,7 @@ export default function Reservation() {
           {room.services?.length > 0 && <RoomServices services={room.services} />}
         </div>
 
-        <form className="reservation-form" onSubmit={checkSelectedAvailability}>
+        <form className="reservation-form" onSubmit={checkSelectedAvailability} noValidate>
           <label>
             Début de la réservation
             <input
